@@ -9,9 +9,9 @@ import {
   ExistingGameData,
   FRAME_SIZE,
   GAME_ASSETS,
-  GAME_HEIGHT,
-  GAME_WIDTH,
   GamePieceAddedEventData,
+  getResponsiveFrameSize,
+  getResponsiveScale,
   SCENE_KEYS,
 } from '../common';
 import { Service } from '../services/service';
@@ -62,9 +62,22 @@ export class GameScene extends Phaser.Scene {
    * to position the individual game pieces into the correct spots on the board.
    */
   #createBoard(): void {
-    this.#boardContainer = this.add.container(256 + FRAME_SIZE, 500, []).setDepth(1);
-    this.#gamePieceContainer = this.add.container(256 + FRAME_SIZE, 500, []).setDepth(1);
-    this.add.image(256, 120, GAME_ASSETS.BOARD).setOrigin(0).setDepth(2);
+    const scale = getResponsiveScale(this);
+    const frameSize = getResponsiveFrameSize(this);
+    const centerX = this.scale.width / 2;
+    const centerY = this.scale.height / 2;
+    
+    // Position board in center
+    const boardX = centerX - (frameSize * 7) / 2;
+    const boardY = centerY - (frameSize * 6) / 2;
+    
+    this.#boardContainer = this.add.container(boardX + frameSize, boardY + frameSize * 2, []).setDepth(1);
+    this.#gamePieceContainer = this.add.container(boardX + frameSize, boardY + frameSize * 2, []).setDepth(1);
+    
+    const boardImage = this.add.image(boardX, boardY, GAME_ASSETS.BOARD)
+      .setOrigin(0)
+      .setDepth(2)
+      .setScale(scale);
   }
 
   /**
@@ -73,20 +86,22 @@ export class GameScene extends Phaser.Scene {
    * used as an easy way to handle player input on a given column.
    */
   #createInputColumns(): void {
+    const frameSize = getResponsiveFrameSize(this);
     const columnIndexKey = 'columnIndex';
 
     // create game piece for showing selected column
     this.#gamePiece = this.add
-      .image(0, -FRAME_SIZE * 3.45, GAME_ASSETS.RED_PIECE)
+      .image(0, -frameSize * 2.5, GAME_ASSETS.RED_PIECE)
       .setDepth(1)
-      .setVisible(false);
+      .setVisible(false)
+      .setScale(getResponsiveScale(this));
     this.#boardContainer.add(this.#gamePiece);
 
     // create the columns for the game and make them interactive
     for (let i = 0; i < 7; i++) {
-      const x = i * FRAME_SIZE;
+      const x = i * frameSize;
       const zone = this.add
-        .zone(x, 0, FRAME_SIZE, GAME_HEIGHT + FRAME_SIZE / 2)
+        .zone(x, 0, frameSize, frameSize * 6 + frameSize / 2)
         .setData(columnIndexKey, i)
         .setInteractive();
 
@@ -98,7 +113,7 @@ export class GameScene extends Phaser.Scene {
         if (this.#service.isGameOver) {
           return;
         }
-        this.#gamePiece.setX((zone.getData(columnIndexKey) as number) * FRAME_SIZE);
+        this.#gamePiece.setX((zone.getData(columnIndexKey) as number) * frameSize);
       });
 
       zone.on(Phaser.Input.Events.POINTER_DOWN, () => {
@@ -116,6 +131,7 @@ export class GameScene extends Phaser.Scene {
    * piece is created, we animate dropping the game piece into the correct spot.
    */
   #addGamePiece(row: number, col: number, player: string): void {
+    const frameSize = getResponsiveFrameSize(this);
     const nextPlayerAssetKey = player === ConnectFourData.PLAYER.ONE ? GAME_ASSETS.YELLOW_PIECE : GAME_ASSETS.RED_PIECE;
     const piece = this.#createGamePiece(row, col, player, false);
 
@@ -135,7 +151,7 @@ export class GameScene extends Phaser.Scene {
           duration: 100,
           yoyo: true,
           onComplete: () => {
-            this.#gamePiece.setY(-FRAME_SIZE * 3.45);
+            this.#gamePiece.setY(-frameSize * 2.5);
             this.#gamePiece.setTexture(nextPlayerAssetKey);
             piece.setVisible(true);
             this.#checkForGameOver();
@@ -151,10 +167,15 @@ export class GameScene extends Phaser.Scene {
    * row and col of the Connect Four board.
    */
   #createGamePiece(row: number, col: number, player: string, isVisible: boolean): Phaser.GameObjects.Image {
+    const frameSize = getResponsiveFrameSize(this);
+    const scale = getResponsiveScale(this);
     const gameAssetKey = player === ConnectFourData.PLAYER.ONE ? GAME_ASSETS.RED_PIECE : GAME_ASSETS.YELLOW_PIECE;
-    const x = col * FRAME_SIZE;
-    const y = row * FRAME_SIZE + -FRAME_SIZE * 2 + 5;
-    const piece = this.add.image(x, y, gameAssetKey).setDepth(1).setVisible(isVisible);
+    const x = col * frameSize;
+    const y = row * frameSize + -frameSize * 2 + 5 * scale;
+    const piece = this.add.image(x, y, gameAssetKey)
+      .setDepth(1)
+      .setVisible(isVisible)
+      .setScale(scale);
     this.#boardContainer.add(piece);
     this.#gamePieceContainer.add(piece);
     return piece;
@@ -179,11 +200,15 @@ export class GameScene extends Phaser.Scene {
     this.#gamePiece.setVisible(false);
     this.#currentPlayerTurnText.setText('Game over');
 
-    this.add.rectangle(this.scale.width / 2, this.scale.height / 2, GAME_WIDTH - 40, 140, 0x1f326e, 0.8).setDepth(4);
+    const scale = getResponsiveScale(this);
+    const rectWidth = Math.min(this.scale.width - 40, 600 * scale);
+    const rectHeight = 140 * scale;
+    
+    this.add.rectangle(this.scale.width / 2, this.scale.height / 2, rectWidth, rectHeight, 0x1f326e, 0.8).setDepth(4);
 
     this.add
       .text(this.scale.width / 2, this.scale.height / 2 - 20, this.#service.gameWinnerText, {
-        fontSize: '64px',
+        fontSize: `${Math.max(32, 64 * scale)}px`,
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
       })
       .setOrigin(0.5)
@@ -191,7 +216,7 @@ export class GameScene extends Phaser.Scene {
     this.add
       .text(this.scale.width / 2, this.scale.height / 2 + 40, 'Click to play again!', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
-        fontSize: '32px',
+        fontSize: `${Math.max(16, 32 * scale)}px`,
       })
       .setOrigin(0.5)
       .setDepth(5);
@@ -205,11 +230,12 @@ export class GameScene extends Phaser.Scene {
    * Creates the main Phaser text game object that notifies players of the state of the game.
    */
   #createGameText(): void {
+    const scale = getResponsiveScale(this);
     const { width } = this.scale;
     this.#currentPlayerTurnText = this.add
-      .text(width / 2, 50, 'Waiting...', {
+      .text(width / 2, Math.max(30, 50 * scale), 'Waiting...', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
-        fontSize: '64px',
+        fontSize: `${Math.max(24, 64 * scale)}px`,
       })
       .setOrigin(0.5)
       .setDepth(5);
@@ -240,9 +266,10 @@ export class GameScene extends Phaser.Scene {
    * to start a new game.
    */
   #clearPieces(): void {
+    const frameSize = getResponsiveFrameSize(this);
     this.add.tween({
       targets: this.#gamePieceContainer,
-      y: this.scale.height + FRAME_SIZE,
+      y: this.scale.height + frameSize,
       duration: 1000,
       ease: Phaser.Math.Easing.Sine.InOut,
       onComplete: () => {

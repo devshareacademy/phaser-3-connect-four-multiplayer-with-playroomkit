@@ -14,9 +14,18 @@ const gameConfig: Phaser.Types.Core.GameConfig = {
   pixelArt: true,
   scale: {
     parent: 'game-container',
-    width: 1536,
-    height: 960,
+    mode: Phaser.Scale.FIT,
+    width: 896,
+    height: 896,
     autoCenter: Phaser.Scale.CENTER_BOTH,
+    min: {
+      width: 320,
+      height: 320,
+    },
+    max: {
+      width: 1024,
+      height: 1024,
+    },
   },
   backgroundColor: '#1F326E',
   scene: [PreLoadScene, TitleScene, DemoScene, GameScene],

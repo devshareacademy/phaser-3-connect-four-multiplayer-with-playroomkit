@@ -6,7 +6,7 @@
  */
 
 import * as Phaser from 'phaser';
-import { GAME_ASSETS, SCENE_KEYS } from '../common';
+import { GAME_ASSETS, getResponsiveScale, SCENE_KEYS } from '../common';
 
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -19,17 +19,20 @@ export class TitleScene extends Phaser.Scene {
     // disable input by default
     this.input.enabled = false;
 
+    const scale = getResponsiveScale(this);
+    const centerY = this.scale.height / 2;
+    
     const titleText = this.add
-      .text(this.scale.width / 2, 350, 'Connect Four', {
+      .text(this.scale.width / 2, centerY - 100 * scale, 'Connect Four', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
-        fontSize: '200px',
+        fontSize: `${Math.max(60, 200 * scale)}px`,
       })
       .setOrigin(0.5);
 
     const clickToStartText = this.add
-      .text(this.scale.width / 2, 700, 'Click to play', {
+      .text(this.scale.width / 2, centerY + 150 * scale, 'Click to play', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
-        fontSize: '80px',
+        fontSize: `${Math.max(30, 80 * scale)}px`,
       })
       .setAlpha(0)
       .setOrigin(0.5);

@@ -19,8 +19,19 @@ export const SCENE_KEYS = {
 };
 
 export const FRAME_SIZE = 128;
-export const GAME_HEIGHT = FRAME_SIZE * 7;
+export const GAME_HEIGHT = FRAME_SIZE * 6;
 export const GAME_WIDTH = FRAME_SIZE * 7;
+
+// Responsive scaling utilities
+export function getResponsiveScale(scene: Phaser.Scene): number {
+  const gameWidth = scene.scale.gameSize.width;
+  const baseWidth = 896;
+  return Math.min(gameWidth / baseWidth, 1);
+}
+
+export function getResponsiveFrameSize(scene: Phaser.Scene): number {
+  return FRAME_SIZE * getResponsiveScale(scene);
+}
 
 export function sleep(scene: Phaser.Scene, ms: number): Promise<void> {
   return new Promise((resolve) => {

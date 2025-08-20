@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 	<head>
-		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 		<title>Phaser 3 - Connect Four</title>
 		<style>
       html,
@@ -12,6 +12,12 @@
         width: 100vw;
         overflow: hidden;
         background: #1F326E;
+        touch-action: manipulation;
+      }
+      
+      /* Prevent zoom on double tap */
+      * {
+        touch-action: manipulation;
       }
     </style>
 	</head>
