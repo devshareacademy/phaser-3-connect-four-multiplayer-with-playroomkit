@@ -214,7 +214,7 @@ export class GameScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(5);
     this.add
-      .text(this.scale.width / 2, this.scale.height / 2 + 40, 'Click to play again!', {
+      .text(this.scale.width / 2, this.scale.height / 2 + 40, 'Toucher pour jouer encore!', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
         fontSize: `${Math.max(16, 32 * scale)}px`,
       })
