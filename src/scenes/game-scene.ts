@@ -198,7 +198,7 @@ export class GameScene extends Phaser.Scene {
 
     this.#enableInput();
     this.#gamePiece.setVisible(false);
-    this.#currentPlayerTurnText.setText('Game over');
+    this.#currentPlayerTurnText.setText('Partie terminée');
 
     const scale = getResponsiveScale(this);
     const rectWidth = Math.min(this.scale.width - 40, 600 * scale);
