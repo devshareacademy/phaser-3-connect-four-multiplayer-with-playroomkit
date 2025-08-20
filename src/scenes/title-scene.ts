@@ -30,7 +30,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const clickToStartText = this.add
-      .text(this.scale.width / 2, centerY + 150 * scale, 'Click to play', {
+      .text(this.scale.width / 2, centerY + 150 * scale, 'Toucher pour jouer', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
         fontSize: `${Math.max(30, 80 * scale)}px`,
       })
