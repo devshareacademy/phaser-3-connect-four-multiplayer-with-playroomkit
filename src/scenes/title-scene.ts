@@ -23,7 +23,7 @@ export class TitleScene extends Phaser.Scene {
     const centerY = this.scale.height / 2;
     
     const titleText = this.add
-      .text(this.scale.width / 2, centerY - 100 * scale, 'Connect Four', {
+      .text(this.scale.width / 2, centerY - 100 * scale, 'Puissance 4', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
         fontSize: `${Math.max(60, 200 * scale)}px`,
       })
