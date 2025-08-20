@@ -233,7 +233,7 @@ export class GameScene extends Phaser.Scene {
     const scale = getResponsiveScale(this);
     const { width } = this.scale;
     this.#currentPlayerTurnText = this.add
-      .text(width / 2, Math.max(30, 50 * scale), 'Waiting...', {
+      .text(width / 2, Math.max(30, 50 * scale), 'Patientez...', {
         fontFamily: GAME_ASSETS.DANCING_SCRIPT_FONT,
         fontSize: `${Math.max(24, 64 * scale)}px`,
       })
