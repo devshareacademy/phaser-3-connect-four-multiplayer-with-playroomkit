@@ -13,8 +13,8 @@ export abstract class Service {
     this._events = new Phaser.Events.EventEmitter();
     this._connectFour = new ConnectFour();
     this._gameState = GAME_STATE.WAITING_FOR_PLAYERS;
-    this._playerOneWinsText = 'Player One Wins!';
-    this._playerTwoWinsText = 'Player Two Wins!';
+    this._playerOneWinsText = 'Joueur 1 a gagné!';
+    this._playerTwoWinsText = 'Joueur 2 a gagné!';
   }
 
   get events(): Phaser.Events.EventEmitter {
